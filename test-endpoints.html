@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test des Endpoints PeelocarAdmin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .auth-section {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .auth-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .auth-info img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid #10b981;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-details h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .user-details p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .test-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .results {
+            margin-top: 20px;
+        }
+
+        .endpoint-result {
+            background: #f8f9fa;
+            border-left: 5px solid #cbd5e0;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .endpoint-result.success {
+            border-left-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .endpoint-result.error {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .endpoint-result.loading {
+            border-left-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .endpoint-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .endpoint-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .endpoint-method {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .method-get {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .method-post {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .method-delete {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .endpoint-url {
+            color: #666;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .response-data {
+            background: #1f2937;
+            color: #10b981;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            margin-top: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-loading {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .summary-card.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .summary-card.error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .summary-card h3 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .summary-card p {
+            opacity: 0.9;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #10b981;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #dc2626;
+            margin-top: 10px;
+            padding: 10px;
+            background: #fee2e2;
+            border-radius: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Test des Endpoints API</h1>
+            <p>PeelocarAdmin Backend Testing Tool</p>
+        </div>
+
+        <div class="auth-section">
+            <div id="loginSection">
+                <h2 style="margin-bottom: 20px;">🔐 Authentification</h2>
+                <button class="btn btn-primary" onclick="loginWithGoogle()">
+                    Se connecter avec Google
+                </button>
+            </div>
+
+            <div id="userSection" class="hidden">
+                <div class="auth-info">
+                    <img id="userPhoto" src="" alt="Photo">
+                    <div class="user-details">
+                        <h3 id="userName"></h3>
+                        <p id="userEmail"></p>
+                        <p><strong>Token:</strong> <span id="tokenPreview" style="font-family: monospace; font-size: 0.8em;"></span></p>
+                    </div>
+                    <button class="btn btn-danger" onclick="logout()">
+                        Déconnexion
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div id="testSection" class="hidden">
+                <h2 style="margin-bottom: 20px;">🎯 Tests des Endpoints</h2>
+
+                <div class="test-controls">
+                    <button class="btn btn-primary" onclick="testAllEndpoints()">
+                        🚀 Tester tous les endpoints
+                    </button>
+                    <button class="btn btn-primary" onclick="clearResults()">
+                        🗑️ Effacer les résultats
+                    </button>
+                </div>
+
+                <div id="summary" class="summary hidden">
+                    <div class="summary-card">
+                        <h3 id="totalTests">0</h3>
+                        <p>Tests Total</p>
+                    </div>
+                    <div class="summary-card success">
+                        <h3 id="successTests">0</h3>
+                        <p>Succès</p>
+                    </div>
+                    <div class="summary-card error">
+                        <h3 id="errorTests">0</h3>
+                        <p>Erreurs</p>
+                    </div>
+                </div>
+
+                <div id="results" class="results"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.2/firebase-app.js';
+        import { getAuth, signInWithPopup, GoogleAuthProvider, signOut } from 'https://www.gstatic.com/firebasejs/10.7.2/firebase-auth.js';
+
+        // Configuration Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCWWzRMEL_M6ih29AVnGP8iB0GWxHzX-t4",
+            authDomain: "chatbot-whatsapp-7415a.firebaseapp.com",
+            projectId: "chatbot-whatsapp-7415a"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        window.auth = auth;
+        window.GoogleAuthProvider = GoogleAuthProvider;
+        window.signInWithPopup = signInWithPopup;
+        window.signOut = signOut;
+
+        // Configuration API
+        const API_BASE_URL = 'https://autoecole.mojay.pro';
+        let userToken = null;
+
+        // Endpoints à tester
+        const endpoints = [
+            {
+                name: 'Liste des Auto-écoles',
+                method: 'GET',
+                url: '/get/list/autoecole',
+                requiresAuth: true
+            },
+            {
+                name: 'Données des Auto-écoles (Admin)',
+                method: 'GET',
+                url: '/get/datas/autoecoles',
+                requiresAuth: true
+            },
+            {
+                name: 'Nombre d\'Auto-écoles',
+                method: 'GET',
+                url: '/get/numbers/autoecoles',
+                requiresAuth: true
+            },
+            {
+                name: 'Liste des Élèves',
+                method: 'GET',
+                url: '/get/list/eleves',
+                requiresAuth: true
+            },
+            {
+                name: 'Nombre d\'Élèves',
+                method: 'GET',
+                url: '/get/numbers/eleves',
+                requiresAuth: true
+            },
+            {
+                name: 'Nombre de Quiz',
+                method: 'GET',
+                url: '/get/numbers/quiz',
+                requiresAuth: true
+            },
+            {
+                name: 'KPIs Généraux',
+                method: 'GET',
+                url: '/get/list/kpis',
+                requiresAuth: true
+            },
+            {
+                name: 'Liste des Utilisateurs (Page 1)',
+                method: 'GET',
+                url: '/get/list/user/pagination/limit?page=1&limit=10',
+                requiresAuth: true
+            }
+        ];
+
+        window.endpoints = endpoints;
+        window.API_BASE_URL = API_BASE_URL;
+        window.userToken = null;
+
+        // Vérifier si l'utilisateur est déjà connecté
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                handleUserLogin(user);
+            }
+        });
+
+        // Fonction de connexion
+        window.loginWithGoogle = async function() {
+            const provider = new GoogleAuthProvider();
+            try {
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+                await handleUserLogin(user);
+            } catch (error) {
+                console.error('Erreur de connexion:', error);
+                alert('Erreur lors de la connexion: ' + error.message);
+            }
+        };
+
+        // Gérer l'utilisateur connecté
+        async function handleUserLogin(user) {
+            console.log('Utilisateur connecté:', user);
+
+            // Afficher les infos utilisateur
+            document.getElementById('userName').textContent = user.displayName;
+            document.getElementById('userEmail').textContent = user.email;
+            document.getElementById('userPhoto').src = user.photoURL;
+
+            // Envoyer l'utilisateur au backend pour obtenir le token
+            try {
+                const response = await fetch(`${API_BASE_URL}/check/user`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user: {
+                            email: user.email,
+                            displayName: user.displayName,
+                            photoURL: user.photoURL,
+                            uid: user.uid
+                        }
+                    })
+                });
+
+                const data = await response.json();
+                console.log('Réponse du backend:', data);
+
+                if (data.token) {
+                    window.userToken = data.token;
+                    localStorage.setItem('token', data.token);
+                    document.getElementById('tokenPreview').textContent = data.token.substring(0, 30) + '...';
+
+                    // Afficher la section de test
+                    document.getElementById('loginSection').classList.add('hidden');
+                    document.getElementById('userSection').classList.remove('hidden');
+                    document.getElementById('testSection').classList.remove('hidden');
+                } else {
+                    throw new Error('Aucun token reçu du backend');
+                }
+            } catch (error) {
+                console.error('Erreur lors de la récupération du token:', error);
+                alert('Erreur: ' + error.message);
+            }
+        }
+
+        // Fonction de déconnexion
+        window.logout = async function() {
+            try {
+                await signOut(auth);
+                window.userToken = null;
+                localStorage.removeItem('token');
+                document.getElementById('loginSection').classList.remove('hidden');
+                document.getElementById('userSection').classList.add('hidden');
+                document.getElementById('testSection').classList.add('hidden');
+                clearResults();
+            } catch (error) {
+                console.error('Erreur de déconnexion:', error);
+            }
+        };
+
+        // Tester un endpoint
+        window.testEndpoint = async function(endpoint) {
+            const resultId = `result-${Date.now()}`;
+            const resultsContainer = document.getElementById('results');
+
+            // Créer l'élément de résultat
+            const resultDiv = document.createElement('div');
+            resultDiv.id = resultId;
+            resultDiv.className = 'endpoint-result loading';
+            resultDiv.innerHTML = `
+                <div class="endpoint-header">
+                    <div>
+                        <div class="endpoint-title">${endpoint.name}</div>
+                        <div class="endpoint-url">${API_BASE_URL}${endpoint.url}</div>
+                    </div>
+                    <span class="endpoint-method method-${endpoint.method.toLowerCase()}">${endpoint.method}</span>
+                </div>
+                <div>
+                    <span class="status-badge status-loading">Test en cours...</span>
+                    <span class="spinner"></span>
+                </div>
+            `;
+            resultsContainer.insertBefore(resultDiv, resultsContainer.firstChild);
+
+            try {
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+
+                if (endpoint.requiresAuth && window.userToken) {
+                    headers['Authorization'] = `Bearer ${window.userToken}`;
+                }
+
+                const startTime = Date.now();
+                const response = await fetch(`${API_BASE_URL}${endpoint.url}`, {
+                    method: endpoint.method,
+                    headers: headers,
+                    body: endpoint.body ? JSON.stringify(endpoint.body) : undefined
+                });
+
+                const duration = Date.now() - startTime;
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultDiv.className = 'endpoint-result success';
+                    resultDiv.innerHTML = `
+                        <div class="endpoint-header">
+                            <div>
+                                <div class="endpoint-title">${endpoint.name}</div>
+                                <div class="endpoint-url">${API_BASE_URL}${endpoint.url}</div>
+                            </div>
+                            <span class="endpoint-method method-${endpoint.method.toLowerCase()}">${endpoint.method}</span>
+                        </div>
+                        <div>
+                            <span class="status-badge status-success">✅ Succès (${duration}ms)</span>
+                            <span class="status-badge status-success">Status: ${response.status}</span>
+                        </div>
+                        <div class="response-data">${JSON.stringify(data, null, 2)}</div>
+                    `;
+                    return { success: true, endpoint: endpoint.name };
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${data.message || 'Erreur inconnue'}`);
+                }
+            } catch (error) {
+                resultDiv.className = 'endpoint-result error';
+                resultDiv.innerHTML = `
+                    <div class="endpoint-header">
+                        <div>
+                            <div class="endpoint-title">${endpoint.name}</div>
+                            <div class="endpoint-url">${API_BASE_URL}${endpoint.url}</div>
+                        </div>
+                        <span class="endpoint-method method-${endpoint.method.toLowerCase()}">${endpoint.method}</span>
+                    </div>
+                    <div>
+                        <span class="status-badge status-error">❌ Erreur</span>
+                    </div>
+                    <div class="error-message">
+                        <strong>Erreur:</strong> ${error.message}
+                    </div>
+                `;
+                return { success: false, endpoint: endpoint.name, error: error.message };
+            }
+        };
+
+        // Tester tous les endpoints
+        window.testAllEndpoints = async function() {
+            if (!window.userToken) {
+                alert('Veuillez vous connecter d\'abord');
+                return;
+            }
+
+            clearResults();
+            document.getElementById('summary').classList.remove('hidden');
+
+            let successCount = 0;
+            let errorCount = 0;
+
+            for (const endpoint of window.endpoints) {
+                const result = await window.testEndpoint(endpoint);
+                if (result.success) {
+                    successCount++;
+                } else {
+                    errorCount++;
+                }
+
+                // Mettre à jour le résumé
+                document.getElementById('totalTests').textContent = successCount + errorCount;
+                document.getElementById('successTests').textContent = successCount;
+                document.getElementById('errorTests').textContent = errorCount;
+
+                // Petite pause entre les requêtes
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+
+            console.log(`Tests terminés: ${successCount} succès, ${errorCount} erreurs`);
+        };
+
+        // Effacer les résultats
+        window.clearResults = function() {
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('summary').classList.add('hidden');
+            document.getElementById('totalTests').textContent = '0';
+            document.getElementById('successTests').textContent = '0';
+            document.getElementById('errorTests').textContent = '0';
+        };
+    </script>
+</body>
+</html>
