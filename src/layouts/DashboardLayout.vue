@@ -4,9 +4,9 @@
       v-model="drawer"
       :rail="rail"
       permanent
-      class="dashboard-sidebar"
-      color="#F8F9FC"
-      :width="280"
+      class="dashboard-sidebar purity-sidebar"
+      color="white"
+      :width="275"
       elevation="0"
     >
       <!-- Logo / Brand -->
@@ -335,7 +335,11 @@ export default {
 <style scoped>
 /* Sidebar */
 .dashboard-sidebar {
-  border-right: 1px solid #e0e0e0 !important;
+  border-right: 1px solid #E9EDF7 !important;
+}
+
+.purity-sidebar {
+  background: white !important;
 }
 
 .sidebar-header {
@@ -355,12 +359,13 @@ export default {
 .logo-icon {
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  border-radius: 10px;
+  background: linear-gradient(135deg, #4318FF 0%, #6B46C1 100%);
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
+  box-shadow: 0 4px 12px rgba(67, 24, 255, 0.3);
 }
 
 .logo-text h3 {
@@ -394,8 +399,9 @@ export default {
 }
 
 .menu-item-active {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  background: linear-gradient(135deg, #4318FF 0%, #6B46C1 100%) !important;
   color: white !important;
+  box-shadow: 0 4px 12px rgba(67, 24, 255, 0.3);
 }
 
 .menu-item-active .v-icon {
@@ -484,7 +490,7 @@ export default {
 
 /* Main Content */
 .dashboard-main {
-  background: #f9fafb;
+  background: #F8F9FA;
 }
 
 .main-content {

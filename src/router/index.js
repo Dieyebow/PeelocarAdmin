@@ -3,6 +3,7 @@ import HomeView from '../views/HomeView.vue'
 import LoginPage from '../views/LoginPage.vue'
 import DashboardLayout from '../layouts/DashboardLayout.vue'
 import DashboardHome from '../views/DashboardHome.vue'
+import PurityDashboard from '../views/PurityDashboard.vue'
 import DashboardKpis from '../views/DashboardKpis.vue'
 import DashboardTest from '../views/DashboardTest.vue'
 
@@ -54,6 +55,11 @@ const routes = [
       {
         path: '',
         name: 'dashboard-home',
+        component: PurityDashboard
+      },
+      {
+        path: 'modern',
+        name: 'dashboard-modern',
         component: DashboardHome
       },
       {
